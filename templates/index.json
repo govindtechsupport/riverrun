@@ -4,7 +4,7 @@
     "tiles": {
       "type": "riverrun-tiles",
       "blocks": {
-        "tile_collection": { "type": "tile", "settings": { "label": "the\ncollection", "mark": "央", "link": "#rr-shop" } },
+        "tile_collection": { "type": "tile", "settings": { "label": "the\ncollection", "mark": "央", "link": "/collections/all" } },
         "tile_bespoke": { "type": "tile", "settings": { "label": "bespoke\norders", "mark": "央", "link": "/pages/bespoke" } },
         "tile_about": { "type": "tile", "settings": { "label": "about\nRiverrun", "mark": "央", "link": "/pages/about" } },
         "tile_contact": { "type": "tile", "settings": { "label": "contact\nus", "mark": "央", "link": "/pages/contact" } }
@@ -15,7 +15,7 @@
     "collection": { "type": "riverrun-collection", "settings": {} },
     "bespoke_band": { "type": "riverrun-bespoke-band", "settings": { "link": "/pages/bespoke" } },
     "about": { "type": "riverrun-about-home", "settings": {} },
-    "showroom": { "type": "riverrun-showroom", "settings": { "email": "hello@riverrun.co.za" } }
+    "showroom": { "type": "riverrun-showroom", "settings": { "email": "info@riverrun.co.za" } }
   },
   "order": ["opening", "tiles", "collection", "bespoke_band", "about", "showroom"]
 }

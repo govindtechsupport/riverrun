@@ -98,8 +98,11 @@
         <h1 class="rr-pd__title">{{ current_product.title | escape }}</h1>
 
         <p class="rr-pd__price">
-          {{ selected_variant.price | money_without_trailing_zeros }}
-          <span class="rr-pd__currency">{{ cart.currency.iso_code | default: shop.currency }}</span>
+          {%- if selected_variant.price == 0 -%}
+            0 <span class="rr-pd__currency">{{ cart.currency.iso_code | default: shop.currency }}</span>
+          {%- else -%}
+            {{ selected_variant.price | money_without_trailing_zeros }}
+          {%- endif -%}
         </p>
 
         {%- if selected_variant.sku != blank -%}
@@ -472,7 +475,6 @@
   }
 
   .rr-pd__currency {
-    margin-inline-start: 6px;
     font-family: var(--rr-font-body);
     font-size: 12px;
     letter-spacing: 0.1em;
@@ -722,7 +724,7 @@
   "settings": [
     { "type": "text", "id": "enquire_button_label", "label": "Enquire button", "default": "Enquire about this piece" },
     { "type": "header", "content": "Labels" },
-    { "type": "text", "id": "shop_label", "label": "Shop breadcrumb", "default": "Shop" },
+    { "type": "text", "id": "shop_label", "label": "Collection breadcrumb", "default": "Collection" },
     { "type": "text", "id": "reference_label", "label": "Reference label", "default": "Reference" },
     { "type": "text", "id": "size_label", "label": "Size label", "default": "Size" },
     { "type": "text", "id": "wood_label", "label": "Wood label", "default": "Wood" },

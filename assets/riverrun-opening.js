@@ -14,9 +14,36 @@
     mobileQuery.matches
       ? videos.filter((video) => video.closest('[data-rr-opening-side]')?.dataset.rrOpeningSide === 'right')
       : videos;
+  /**
+   * Phones use the lighter phone cut of the Shoji video; larger screens keep the original sources.
+   * @param {HTMLVideoElement} video
+   */
+  const applyVideoSource = (video) => {
+    const phoneSrc = video.dataset.phoneSrc;
+    if (!phoneSrc) return;
+    const wantPhone = mobileQuery.matches;
+    if (!video.dataset.rrSrc && !wantPhone) {
+      video.dataset.rrSrc = 'desktop';
+      return;
+    }
+    if ((video.dataset.rrSrc === 'phone') === wantPhone) return;
+    if (!video.dataset.desktopSources) {
+      video.dataset.desktopSources = video.innerHTML;
+    }
+    if (wantPhone) {
+      video.replaceChildren();
+      video.src = phoneSrc;
+    } else {
+      video.removeAttribute('src');
+      video.innerHTML = video.dataset.desktopSources;
+    }
+    video.dataset.rrSrc = wantPhone ? 'phone' : 'desktop';
+    video.load();
+  };
   const prepareActiveVideos = () => {
     const active = activeVideos();
     active.forEach((video) => {
+      applyVideoSource(video);
       video.preload = 'auto';
       if (video.readyState === 0) video.load();
     });

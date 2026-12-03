@@ -2,7 +2,7 @@
   "sections": {
     "showroom": {
       "type": "riverrun-showroom",
-      "settings": { "email": "hello@riverrun.co.za" }
+      "settings": { "email": "info@riverrun.co.za" }
     },
     "form": {
       "type": "riverrun-enquiry-form",
@@ -10,8 +10,8 @@
         "heading": "Send us a message",
         "subject": "Website enquiry",
         "details_heading": "Get in touch",
-        "email": "hello@riverrun.co.za",
-        "instagram_handle": "@riverrun_decor"
+        "email": "info@riverrun.co.za",
+        "phone": "+27 (0)60 854 7746"
       }
     }
   },

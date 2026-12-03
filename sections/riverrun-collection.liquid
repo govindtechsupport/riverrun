@@ -2,8 +2,8 @@
   Section contract.
   "The Collection" block on the logo-yellow ground: heading, one intro line, and a grid of
   Riverrun product cards four across (two on phones) inside a 1182px block with 18px gaps.
-  Shows 24 pieces first, then a "Show more" link that adds 24 at a time. The link is a real
-  pagination link, so it still works without JavaScript.
+  Shows three rows first (12 pieces, or 6 on phones), then a "Show more" link to the
+  Collection page (/collections/all).
   @example
   <!-- templates/index.json: pick the collection holding all pieces -->
 {% endcomment %}
@@ -27,36 +27,52 @@
     {%- endif -%}
   </div>
 
-  {%- paginate source.products by 24 -%}
-    <rr-show-more class="rr-collection__body">
-      <div class="rr-collection__grid" data-rr-grid>
-        {%- for product in source.products -%}
-          {%- liquid
-            assign card_loading = 'lazy'
-            if forloop.index <= 4 and paginate.current_page == 1
-              assign card_loading = 'eager'
-            endif
-          -%}
+  {%- assign total = source.products_count -%}
+  <div class="rr-collection__body">
+    <div class="rr-collection__grid">
+      {%- for product in source.products limit: 12 -%}
+        {%- liquid
+          assign card_loading = 'lazy'
+          if forloop.index <= 4
+            assign card_loading = 'eager'
+          endif
+        -%}
+        <div class="rr-collection__item{% if forloop.index > 6 %} rr-collection__item--wide-only{% endif %}">
           {% render 'riverrun-product-card',
             product: product,
             loading: card_loading
           %}
-        {%- endfor -%}
-      </div>
-
-      {%- if paginate.next -%}
-        <div class="rr-collection__more" data-rr-more>
-          <a class="rr-collection__more-link" href="{{ paginate.next.url }}" data-rr-more-link>
-            {{- section.settings.more_label -}}
-          </a>
         </div>
-      {%- endif -%}
-    </rr-show-more>
-  {%- endpaginate -%}
+      {%- endfor -%}
+    </div>
 
+    {%- if total > 6 -%}
+      <div class="rr-collection__more{% if total <= 12 %} rr-collection__more--phone-only{% endif %}">
+        <a class="rr-collection__more-link" href="{{ routes.all_products_collection_url }}">
+          {{- section.settings.more_label -}}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
 </section>
 
-<script src="{{ 'riverrun-show-more.js' | asset_url }}" defer="defer"></script>
+{% stylesheet %}
+  .rr-collection__item {
+    display: contents;
+  }
+
+  @media (max-width: 760px) {
+    .rr-collection__item--wide-only {
+      display: none;
+    }
+  }
+
+  @media (min-width: 761px) {
+    .rr-collection__more--phone-only {
+      display: none;
+    }
+  }
+{% endstylesheet %}
 
 
 {% schema %}

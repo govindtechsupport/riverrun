@@ -1,7 +1,7 @@
 {% comment %}
   Section contract.
   Riverrun opening screen: full screen, two looping muted videos side by side on desktop and
-  the Shoji video alone on phones, with a slight dark overlay, centered beige logo, and tagline under
+  the Shoji video alone on phones (a 480x796 phone cut, swapped in by assets/riverrun-opening.js), with a slight dark overlay, centered beige logo, and tagline under
   it, and a pulsing "Scroll" cue. Both videos buffer first, then start together; they pause
   when scrolled out of view and stay paused with reduced motion.
   @example
@@ -47,6 +47,9 @@
             poster="{{ fallback_poster }}"
           {% endif %}
           data-rr-video
+          {% if side == 'right' %}
+            data-phone-src="{{ 'riverrun-shoji-phone.mp4' | asset_url }}"
+          {% endif %}
         >
           {%- if video != blank -%}
             {%- for source in video.sources -%}
@@ -62,6 +65,10 @@
       <div class="rr-opening__shade"></div>
     </div>
   {%- endfor -%}
+
+  {%- if section.settings.heading != blank -%}
+    <h1 class="rr-opening__h1">{{ section.settings.heading | escape }}</h1>
+  {%- endif -%}
 
   <div class="rr-opening__logo" data-rr-opening-logo>
     {%- if section.settings.logo != blank -%}
@@ -93,6 +100,15 @@
 <script src="{{ 'riverrun-opening.js' | asset_url }}" defer="defer"></script>
 
 {% stylesheet %}
+  .rr-opening__h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .rr-opening {
     --rr-fade: 3s;
 
@@ -291,6 +307,7 @@
     { "type": "image_picker", "id": "logo", "label": "Beige logo" },
     { "type": "text", "id": "tagline", "label": "Tagline", "default": "Handpicked Chinese furniture" },
     { "type": "text", "id": "cue_text", "label": "Scroll cue", "default": "Scroll" },
+    { "type": "text", "id": "heading", "label": "Page heading (H1)", "default": "Riverrun, handpicked Chinese furniture", "info": "Visually hidden. Read by search engines and screen readers." },
     { "type": "url", "id": "cue_link", "label": "Scroll cue link", "info": "Leave empty to scroll to the tiles." }
   ],
   "presets": [{ "name": "Riverrun opening" }]

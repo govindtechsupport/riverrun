@@ -2,8 +2,8 @@
  * Riverrun header behaviour.
  * - Home page (has #rr-opening): header appears once the big opening logo has scrolled
  *   up under the top edge. Other pages: always visible.
- * - Header logo fades out while the footer logo ([data-rr-footer-logo]) is in view.
  * - Mobile menu toggle.
+ * - Search popup: a native <dialog> opened from the search icon / phone menu item.
  */
 class RrHeader extends HTMLElement {
   connectedCallback() {
@@ -37,30 +37,40 @@ class RrHeader extends HTMLElement {
       { signal }
     );
 
+    this.search = this.querySelector('[data-rr-search]');
+    for (const opener of this.querySelectorAll('[data-rr-search-open]')) {
+      opener.addEventListener('click', () => this.openSearch(opener), { signal });
+    }
+    this.querySelector('[data-rr-search-close]')?.addEventListener('click', () => this.search?.close(), { signal });
+    // Click on the backdrop (the dialog element itself) closes the popup.
+    this.search?.addEventListener('click', (e) => e.target === this.search && this.search.close(), { signal });
+    this.search?.addEventListener('close', () => this.searchOpener?.focus(), { signal });
+
     this.update();
     // Horizon scrolls inside `.page-wrapper` on desktop (the window itself never scrolls),
     // and scroll events do not bubble, so listen on the document in the capture phase.
     document.addEventListener('scroll', () => this.update(), { passive: true, capture: true, signal });
     window.addEventListener('resize', () => this.update(), { passive: true, signal });
-
-    const footerLogo = document.querySelector('[data-rr-footer-logo]');
-    if (footerLogo && 'IntersectionObserver' in window) {
-      this.footerObserver = new IntersectionObserver(([entry]) => {
-        this.toggleAttribute('data-on-footer', entry.isIntersecting);
-      });
-      this.footerObserver.observe(footerLogo);
-    }
   }
 
   disconnectedCallback() {
     this.abort?.abort();
-    this.footerObserver?.disconnect();
   }
 
   update() {
     const visible = this.openingLogo ? this.openingLogo.getBoundingClientRect().bottom < 0 : true;
     this.toggleAttribute('data-visible', visible);
     if (!visible) this.setMenu(false);
+  }
+
+  /** @param {Element} opener */
+  openSearch(opener) {
+    if (!this.search || this.search.open) return;
+    this.setMenu(false);
+    // The phone menu item is hidden once the menu closes, so return focus to the menu button then.
+    this.searchOpener = opener instanceof HTMLElement && opener.offsetParent ? opener : this.toggle;
+    this.search.showModal();
+    this.search.querySelector('input[type="search"]')?.focus();
   }
 
   /** @param {boolean} open */

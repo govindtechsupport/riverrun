@@ -8,6 +8,9 @@
  * ------------------------------------------------------------
  */
 {
+  "riverrun_collection": {
+    "tab_title": "Collection"
+  },
   "riverrun_account": {
     "login": "Login",
     "profile": "Profile",
@@ -54,7 +57,10 @@
     "remove": "Remove",
     "reset_search": "Reset search",
     "scroll_to": "Scroll to {{ title }}",
-    "search_results_count": "{{ count }} search results found for \"{{ query }}\"",
+    "search_results_count": {
+      "one": "{{ count }} search result found for “{{ query }}”",
+      "other": "{{ count }} search results found for “{{ query }}”"
+    },
     "search_results_no_results": "No results found for \"{{ query }}\"",
     "search_suggestions_available": "Search suggestions available for \"{{ query }}\"",
     "skip_to_product_info": "Skip to product information",

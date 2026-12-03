@@ -223,6 +223,7 @@
     "work_quickly_to_ship": "<p>We will work quickly to ship your order as soon as possible. Once your order has shipped, you will receive an email with further information. Delivery times vary depending on your location.</p>"
   },
   "info": {
+    "share_image": "Shown when the site is shared and in search previews, for pages without their own photo. Recommended size 1200 x 630 px.",
     "actions_display_style": "Icons are always used on mobile",
     "applies_on_image_only": "Applies to images only",
     "aspect_ratio_adjusted": "Adjusted in some layouts",
@@ -1080,6 +1081,7 @@
     "section_width": "Section width",
     "seller_note": "Allow note to seller",
     "seller_note_open_by_default": "Open note to seller by default",
+    "share_image": "Share image",
     "shadow_color": "Shadow",
     "shadow_opacity": "Shadow opacity",
     // Background shape for carousel navigation buttons

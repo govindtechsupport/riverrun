@@ -2,10 +2,11 @@
   Section contract.
   Riverrun footer, lined up with the page margin: gold logo with the tagline underneath, then
   three columns: Showroom (address on two lines and "Get directions" to Google Maps), Explore
-  (Shop, Bespoke, About, Contact) and Info (Shipping, Terms, Privacy policy and a small
+  (Collection, Bespoke, About, Contact) and Info (Shipping, Terms, Privacy policy, Return policy and a small
   Instagram icon underneath), then the copyright on its own row at the left. No email, website link, payment icons or currency selector.
   Outputs LocalBusiness structured data (name, address, email, Instagram) for Google.
-  The logo carries `data-rr-footer-logo` so the header logo can fade out when it appears.
+  On phones the footer is one centred column: bigger logo, address, one row of pages and a
+  smaller row of info links, with no Instagram icon.
   @example
   <!-- Lives in sections/footer-group.json -->
 {% endcomment %}
@@ -22,9 +23,10 @@
   assign shipping_href = section.settings.shipping_url | default: '/policies/shipping-policy'
   assign terms_href = section.settings.terms_url | default: '/policies/terms-of-service'
   assign privacy_href = section.settings.privacy_url | default: '/policies/privacy-policy'
+  assign return_href = section.settings.return_url | default: '/policies/refund-policy'
   assign instagram_href = section.settings.instagram_url | default: 'https://www.instagram.com/riverrun_decor'
 
-  assign shop_href = section.settings.shop_url | default: '/#rr-shop'
+  assign shop_href = section.settings.shop_url | default: '/collections/all'
   assign bespoke_href = section.settings.bespoke_url | default: '/pages/bespoke'
   assign about_href = section.settings.about_url | default: '/pages/about'
   assign contact_href = section.settings.contact_url | default: '/pages/contact'
@@ -63,7 +65,7 @@
     {%- endif -%}
   </div>
 
-  <nav class="rr-footer__col" aria-label="{{ section.settings.explore_heading | escape }}">
+  <nav class="rr-footer__col rr-footer__col--pages" aria-label="{{ section.settings.explore_heading | escape }}">
     <p class="rr-footer__heading">{{ section.settings.explore_heading }}</p>
     <ul class="rr-footer__list">
       <li><a class="rr-footer__link" href="{{ shop_href }}">{{ section.settings.shop_label }}</a></li>
@@ -73,17 +75,20 @@
     </ul>
   </nav>
 
-  <div class="rr-footer__col">
+  <div class="rr-footer__col rr-footer__col--info">
     <p class="rr-footer__heading">{{ section.settings.info_heading }}</p>
     <ul class="rr-footer__list">
       <li><a class="rr-footer__link" href="{{ shipping_href }}">{{ section.settings.shipping_label }}</a></li>
       <li><a class="rr-footer__link" href="{{ terms_href }}">{{ section.settings.terms_label }}</a></li>
       <li><a class="rr-footer__link" href="{{ privacy_href }}">{{ section.settings.privacy_label }}</a></li>
+      <li><a class="rr-footer__link" href="{{ return_href }}">{{ section.settings.return_label }}</a></li>
+      {%- if section.settings.show_instagram -%}
       <li>
         <a class="rr-footer__link rr-footer__social" href="{{ instagram_href }}" target="_blank" rel="noopener" aria-label="Instagram">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"/></svg>
         </a>
       </li>
+      {%- endif -%}
     </ul>
   </div>
 
@@ -100,7 +105,10 @@
     {%- if section.settings.email != blank %}
     "email": {{ section.settings.email | json }},
     {%- endif %}
-    "sameAs": [{{ instagram_href | json }}]
+    {%- if section.settings.show_instagram %}
+    "sameAs": [{{ instagram_href | json }}],
+    {%- endif %}
+    "@id": {{ shop.url | json }}
   }
 </script>
 
@@ -220,11 +228,52 @@
     }
 
     .rr-footer__tagline {
-      white-space: normal;
-      letter-spacing: 0.3em;
-      word-spacing: 0.2em;
-      text-indent: 0.3em;
-      line-height: 1.8;
+      font-size: 10.5px;
+    }
+  }
+
+  /* Phones: one centred column. Big logo, address, one row of pages, a smaller row of info links. */
+  @media (max-width: 760px) {
+    .rr-footer {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: 28px;
+      text-align: center;
+    }
+
+    .rr-footer__lockup {
+      width: min(270px, 100%);
+    }
+
+    .rr-footer__col--pages .rr-footer__heading,
+    .rr-footer__col--info .rr-footer__heading {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .rr-footer__col--pages .rr-footer__list,
+    .rr-footer__col--info .rr-footer__list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      column-gap: 20px;
+    }
+
+    .rr-footer__col--info .rr-footer__list {
+      column-gap: 16px;
+      font-size: 9px;
+    }
+
+    .rr-footer__col--info .rr-footer__social {
+      display: none;
+    }
+
+    .rr-footer__copy {
+      text-align: center;
     }
   }
 {% endstylesheet %}
@@ -242,8 +291,8 @@
     { "type": "url", "id": "map_url", "label": "Directions link", "info": "Optional. Leave empty to search the address on Google Maps." },
     { "type": "header", "content": "Explore" },
     { "type": "text", "id": "explore_heading", "label": "Heading", "default": "Explore" },
-    { "type": "text", "id": "shop_label", "label": "Shop label", "default": "Shop" },
-    { "type": "url", "id": "shop_url", "label": "Shop link" },
+    { "type": "text", "id": "shop_label", "label": "Collection label", "default": "Collection" },
+    { "type": "url", "id": "shop_url", "label": "Collection link" },
     { "type": "text", "id": "bespoke_label", "label": "Bespoke label", "default": "Bespoke" },
     { "type": "url", "id": "bespoke_url", "label": "Bespoke link" },
     { "type": "text", "id": "about_label", "label": "About label", "default": "About" },
@@ -258,6 +307,9 @@
     { "type": "url", "id": "terms_url", "label": "Terms link" },
     { "type": "text", "id": "privacy_label", "label": "Privacy policy label", "default": "Privacy policy" },
     { "type": "url", "id": "privacy_url", "label": "Privacy policy link", "info": "The privacy policy text is still to be supplied by the client. Until it is set, the link goes to the store's privacy policy page." },
+    { "type": "text", "id": "return_label", "label": "Return policy label", "default": "Return policy" },
+    { "type": "url", "id": "return_url", "label": "Return policy link", "info": "Until it is set, the link goes to the store's refund policy page." },
+    { "type": "checkbox", "id": "show_instagram", "label": "Show Instagram icon", "default": false, "info": "Hidden for now. Turn on to show the icon in the footer and list it in the Google data." },
     { "type": "url", "id": "instagram_url", "label": "Instagram link", "info": "Optional. Defaults to instagram.com/riverrun_decor." },
     { "type": "header", "content": "Google data" },
     { "type": "text", "id": "email", "label": "Email address", "info": "Not shown in the footer. Only sent to Google in the business data." }

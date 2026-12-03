@@ -29,7 +29,7 @@
         }
       },
       "block_order": ["step_1", "step_2", "step_3"],
-      "settings": { "email": "hello@riverrun.co.za" }
+      "settings": { "email": "info@riverrun.co.za" }
     }
   },
   "order": ["bespoke"]

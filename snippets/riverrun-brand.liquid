@@ -37,6 +37,100 @@
     }
   }
 
+  /* Shopify legal policy pages (/policies/*) are rendered by the platform, so they are styled
+     here to match the Riverrun text page (sections/riverrun-page.liquid). */
+  .shopify-policy__container {
+    box-sizing: border-box;
+    flex: 1 0 auto;
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-block: calc(var(--rr-header-height) + 96px) 120px;
+    padding-inline: max(var(--rr-gutter), calc((100% - var(--rr-grid-width)) / 2));
+    background: var(--rr-card);
+    color: var(--rr-ink);
+  }
+
+  .content-for-layout:has(> .shopify-policy__container) {
+    background: var(--rr-card);
+  }
+
+  .shopify-policy__title,
+  .shopify-policy__body {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .shopify-policy__title h1 {
+    margin: 0 0 48px;
+    font-family: var(--rr-font-serif);
+    font-size: clamp(40px, 4.4vw, 64px);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.05;
+    text-align: start;
+    text-transform: none;
+    overflow-wrap: break-word;
+  }
+
+  .shopify-policy__body {
+    font-family: var(--rr-font-body);
+    font-size: 15px;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+  }
+
+  .shopify-policy__body :is(h2, h3, h4) {
+    margin: 2.2em 0 0.6em;
+    font-family: var(--rr-font-serif);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .shopify-policy__body h2 {
+    font-size: 30px;
+  }
+
+  .shopify-policy__body h3 {
+    font-size: 24px;
+  }
+
+  .shopify-policy__body h4 {
+    font-size: 20px;
+  }
+
+  .shopify-policy__body :is(p, ul, ol) {
+    margin: 0 0 1.2em;
+  }
+
+  .shopify-policy__body :is(ul, ol) {
+    padding-inline-start: 1.4em;
+  }
+
+  .shopify-policy__body a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.3s ease;
+  }
+
+  .shopify-policy__body a:hover,
+  .shopify-policy__body a:focus-visible {
+    color: var(--rr-red);
+  }
+
+  .shopify-policy__body :is(img, table) {
+    max-width: 100%;
+  }
+
+  @media (max-width: 760px) {
+    .shopify-policy__container {
+      padding-block: calc(var(--rr-header-height) + 56px) 80px;
+    }
+  }
+
   {%- if settings.riverrun_brand_fonts -%}
     /* Brand fonts site-wide. Italiana is not in Shopify's font picker, so the theme font
        variables are set here (theme setting: Typography > Use the Riverrun brand fonts). */

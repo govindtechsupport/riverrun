@@ -19,10 +19,36 @@
 >
 
 {%- liquid
+  # Meta descriptions: the SEO description set in Shopify wins; these are the fallbacks.
+  assign meta_description = page_description
+  if meta_description == blank
+    case request.page_type
+      when 'index'
+        assign meta_description = 'Handpicked original Chinese furniture: cabinets, tables, consoles and more. Visit our showroom at 5 Maynard Street, Cape Town, or browse online.'
+      when 'collection'
+        assign meta_description = 'Original pieces from China, hand picked one at a time. Browse cabinets, tables, consoles, stools and objects, delivered in Cape Town and nationwide.'
+      when 'page'
+        case page.handle
+          when 'bespoke'
+            assign meta_description = 'Looking for something specific? Riverrun sources bespoke pieces, styles interiors and works with designers on collaborations.'
+          when 'about'
+            assign meta_description = 'Riverrun offers handpicked, original furniture from China for home owners and interior decorators who want something authentic.'
+          when 'contact'
+            assign meta_description = 'Get in touch with Riverrun or visit our showroom at 5 Maynard Street, Cape Town.'
+        endcase
+      when 'product'
+        assign piece_number = product.selected_or_first_available_variant.sku | replace: 'FRA_', 'No. '
+        if piece_number == blank
+          assign piece_number = product.title
+        endif
+        assign meta_description = piece_number | append: ': an original piece from China, hand picked by Riverrun. Enquire online or visit our showroom in Cape Town.'
+    endcase
+  endif
+
   assign og_title = page_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
-  assign og_description = page_description | default: shop.description | default: shop.name
+  assign og_description = meta_description | default: shop.description | default: shop.name
 
   if request.page_type == 'product'
     assign og_type = 'product'
@@ -54,22 +80,23 @@
   content="{{ og_description | escape }}"
 >
 
-{%- if page_image -%}
+{%- assign share_image = page_image | default: settings.share_image -%}
+{%- if share_image -%}
   <meta
     property="og:image"
-    content="http:{{ page_image | image_url }}"
+    content="http:{{ share_image | image_url }}"
   >
   <meta
     property="og:image:secure_url"
-    content="https:{{ page_image | image_url }}"
+    content="https:{{ share_image | image_url }}"
   >
   <meta
     property="og:image:width"
-    content="{{ page_image.width }}"
+    content="{{ share_image.width }}"
   >
   <meta
     property="og:image:height"
-    content="{{ page_image.height }}"
+    content="{{ share_image.height }}"
   >
 {%- endif -%}
 
@@ -104,7 +131,11 @@
 >
 
 <title>
-  {{ page_title }}
+  {%- if template.name == 'collection' and collection.handle == 'all' -%}
+    {{ 'riverrun_collection.tab_title' | t }}
+  {%- else -%}
+    {{ page_title }}
+  {%- endif -%}
   {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
   {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
@@ -115,9 +146,9 @@
   href="{{ canonical_url }}"
 >
 
-{% if page_description %}
+{% if meta_description != blank %}
   <meta
     name="description"
-    content="{{ page_description | escape }}"
+    content="{{ meta_description | escape }}"
   >
 {% endif %}
